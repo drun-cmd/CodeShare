@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeShare 2.0</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+background:#080d18;
+color:#edf2ff;
+font-family:Arial,sans-serif;
+min-height:100vh
+}
+
+header{
+height:72px;
+border-bottom:1px solid #202c42;
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:0 7%
+}
+
+.logo{
+font-size:24px;
+font-weight:bold;
+color:#71a5ff
+}
+
+.status{font-size:13px;color:#55e5a1}
+
+main{
+max-width:900px;
+margin:45px auto;
+padding:20px
+}
+
+h1{font-size:36px;margin-bottom:12px}
+
+.subtitle{color:#8e9bb5;margin-bottom:30px}
+
+.panel{
+background:#111a2b;
+border:1px solid #293852;
+border-radius:15px;
+padding:24px;
+margin-bottom:22px
+}
+
+h2{font-size:20px;margin-bottom:20px}
+
+label{
+display:block;
+font-size:14px;
+color:#aab8d2;
+margin-bottom:9px
+}
+
+textarea,input,select{
+width:100%;
+background:#080e1b;
+border:1px solid #2a3954;
+border-radius:9px;
+padding:14px;
+color:white;
+outline:none;
+margin-bottom:17px;
+font-size:14px
+}
+
+textarea{
+min-height:230px;
+resize:vertical;
+font-family:Consolas,monospace;
+line-height:1.6
+}
+
+textarea:focus,input:focus,select:focus{
+border-color:#5797ff
+}
+
+button{
+border:0;
+border-radius:9px;
+padding:14px 20px;
+font-weight:bold;
+cursor:pointer;
+transition:.2s
+}
+
+button:hover{filter:brightness(1.15)}
+button:disabled{opacity:.5;cursor:wait}
+
+.primary{background:#397fff;color:white}
+.secondary{background:#253650;color:white}
+.danger{background:#542a38;color:#ffb5c5}
+
+.buttons{display:flex;gap:10px;flex-wrap:wrap}
+
+.result{
+display:none;
+margin-top:20px;
+padding:18px;
+background:#0a1426;
+border:1px solid #35548a;
+border-radius:10px
+}
+
+.result p{color:#91a6c9;margin-bottom:12px}
+
+#message{
+margin-top:16px;
+font-size:14px;
+overflow-wrap:anywhere
+}
+
+.success{color:#61e6a5}
+.error{color:#ff7373}
+
+.info{
+font-size:13px;
+color:#8796b3;
+margin-top:12px
+}
+
+footer{
+text-align:center;
+padding:30px;
+font-size:12px;
+color:#64728e
+}
+
+@media(max-width:600px){
+header{padding:0 18px}
+main{margin-top:25px}
+h1{font-size:28px}
+.panel{padding:17px}
+.buttons button{flex:1}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">⚡ CodeShare</div>
+<div class="status" id="status">● CONNECTING</div>
+</header>
+
+<main>
+
+<h1>Передавай код.</h1>
+<p class="subtitle">
+Твой код. Твои устройства. Один сервис.
+</p>
+
+<section class="panel">
+
+<h2>📤 Отправить код</h2>
+
+<label>Язык программирования</label>
+
+<select id="language">
+<option value="html">HTML</option>
+<option value="css">CSS</option>
+<option value="javascript">JavaScript</option>
+<option value="python">Python</option>
+<option value="java">Java</option>
+<option value="cpp">C++</option>
+<option value="json">JSON</option>
+<option value="text">Другой</option>
+</select>
+
+<label>Код</label>
+
+<textarea id="code" placeholder="// Вставь свой код..."></textarea>
+
+<div class="buttons">
+<button class="primary" id="sendBtn" onclick="sendCode()">
+Отправить ↗
+</button>
+<button class="secondary" onclick="clearCode()">
+Очистить
+</button>
+</div>
+
+<div class="result" id="sendResult">
+<p>Код сохранён! ID:</p>
+<input id="shareId" readonly>
+
+<p>Ссылка для получения:</p>
+<input id="shareLink" readonly>
+
+<div class="buttons">
+<button class="primary" onclick="copy('shareId')">
+Копировать ID
+</button>
+<button class="secondary" onclick="copy('shareLink')">
+Копировать ссылку
+</button>
+</div>
+</div>
+
+</section>
+
+<section class="panel">
+
+<h2>📥 Получить код</h2>
+
+<label>ID или ссылка</label>
+<input id="receiveId" placeholder="Введи ID или ссылку">
+
+<button class="primary" onclick="receiveCode()">
+Получить код ↓
+</button>
+
+<div id="received" style="display:none;margin-top:22px">
+
+<label>Полученный код</label>
+<textarea id="receivedCode" readonly></textarea>
+
+<p class="info" id="receivedInfo"></p>
+
+<div class="buttons">
+<button class="secondary" onclick="copy('receivedCode')">
+📋 Копировать
+</button>
+<button class="danger" onclick="deleteCode()">
+Удалить
+</button>
+</div>
+
+</div>
+
+<div id="message"></div>
+
+</section>
+
+</main>
+
+<footer>
+CodeShare 2.0 · Code Transfer Platform
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let currentReceivedId = null;
+
+function message(text,type="success"){
+$("message").textContent=text;
+$("message").className=type;
+}
+
+function extractId(value){
+value=value.trim();
+
+try{
+if(value.startsWith("http://") || value.startsWith("https://")){
+const url=new URL(value);
+return url.searchParams.get("id") || url.pathname.split("/").filter(Boolean).pop();
+}
+}catch{}
+
+return value;
+}
+
+async function api(url,options={}){
+const response=await fetch(url,options);
+const data=await response.json();
+
+if(!response.ok){
+throw new Error(data.error || "Ошибка сервера");
+}
+
+return data;
+}
+
+async function checkStatus(){
+try{
+const data=await api("/api/status");
+
+$("status").textContent="● ONLINE";
+$("status").style.color="#55e5a1";
+}catch{
+$("status").textContent="● OFFLINE";
+$("status").style.color="#ff7373";
+}
+}
+
+async function sendCode(){
+const code=$("code").value;
+const language=$("language").value;
+
+if(!code.trim()){
+message("Сначала введи код!","error");
+return;
+}
+
+$("sendBtn").disabled=true;
+message("Отправка...");
+
+try{
+const data=await api("/api/share",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({code,language})
+});
+
+const link=new URL("/",location.origin);
+link.searchParams.set("id",data.id);
+
+$("shareId").value=data.id;
+$("shareLink").value=link.href;
+$("sendResult").style.display="block";
+
+message("Код успешно сохранён!");
+
+}catch(error){
+message(error.message,"error");
+}finally{
+$("sendBtn").disabled=false;
+}
+}
+
+async function receiveCode(){
+const id=extractId($("receiveId").value);
+
+if(!id){
+message("Введи ID!","error");
+return;
+}
+
+message("Получение...");
+
+try{
+const data=await api("/api/share/"+encodeURIComponent(id));
+
+currentReceivedId=id;
+
+$("receivedCode").value=data.code;
+$("receivedInfo").textContent=
+"Язык: "+data.language+
+" · Истекает: "+new Date(data.expires_at).toLocaleString();
+
+$("received").style.display="block";
+
+message("Код получен!");
+
+}catch(error){
+$("received").style.display="none";
+message(error.message,"error");
+}
+}
+
+async function deleteCode(){
+if(!currentReceivedId)return;
+
+if(!confirm("Удалить этот код?"))return;
+
+try{
+await api("/api/share/"+encodeURIComponent(currentReceivedId),{
+method:"DELETE"
+});
+
+$("received").style.display="none";
+currentReceivedId=null;
+
+message("Код удалён!");
+
+}catch(error){
+message(error.message,"error");
+}
+}
+
+async function copy(id){
+try{
+await navigator.clipboard.writeText($(id).value);
+message("Скопировано!");
+}catch{
+$(id).select();
+message("Выдели текст и скопируй вручную.");
+}
+}
+
+function clearCode(){
+$("code").value="";
+$("sendResult").style.display="none";
+message("Редактор очищен.");
+}
+
+const params=new URLSearchParams(location.search);
+const sharedId=params.get("id");
+
+if(sharedId){
+$("receiveId").value=sharedId;
+receiveCode();
+}
+
+checkStatus();
+setInterval(checkStatus,30000);
+</script>
+
+</body>
+</html>
