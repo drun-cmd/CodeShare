@@ -1,95 +1,58 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CodeShare 2.0</title>
+<title>CodeShare 2.1</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 
 body{
-background:#080d18;
-color:#edf2ff;
-font-family:Arial,sans-serif;
-min-height:100vh
+background:#080d18;color:#edf2ff;font-family:Arial,sans-serif;min-height:100vh
 }
 
 header{
-height:72px;
-border-bottom:1px solid #202c42;
-display:flex;
-align-items:center;
-justify-content:space-between;
-padding:0 7%
+height:72px;border-bottom:1px solid #202c42;display:flex;
+align-items:center;justify-content:space-between;padding:0 7%
 }
 
-.logo{
-font-size:24px;
-font-weight:bold;
-color:#71a5ff
-}
-
+.logo{font-size:24px;font-weight:bold;color:#71a5ff}
 .status{font-size:13px;color:#55e5a1}
 
-main{
-max-width:900px;
-margin:45px auto;
-padding:20px
-}
-
+main{max-width:900px;margin:45px auto;padding:20px}
 h1{font-size:36px;margin-bottom:12px}
-
 .subtitle{color:#8e9bb5;margin-bottom:30px}
 
 .panel{
-background:#111a2b;
-border:1px solid #293852;
-border-radius:15px;
-padding:24px;
-margin-bottom:22px
+background:#111a2b;border:1px solid #293852;border-radius:15px;
+padding:24px;margin-bottom:22px
 }
 
 h2{font-size:20px;margin-bottom:20px}
 
 label{
-display:block;
-font-size:14px;
-color:#aab8d2;
-margin-bottom:9px
+display:block;font-size:14px;color:#aab8d2;margin-bottom:9px
 }
 
 textarea,input,select{
-width:100%;
-background:#080e1b;
-border:1px solid #2a3954;
-border-radius:9px;
-padding:14px;
-color:white;
-outline:none;
-margin-bottom:17px;
-font-size:14px
+width:100%;background:#080e1b;border:1px solid #2a3954;
+border-radius:9px;padding:14px;color:white;outline:none;
+margin-bottom:17px;font-size:14px
 }
 
 textarea{
-min-height:230px;
-resize:vertical;
-font-family:Consolas,monospace;
-line-height:1.6
+min-height:230px;resize:vertical;font-family:Consolas,monospace;line-height:1.6
 }
 
-textarea:focus,input:focus,select:focus{
-border-color:#5797ff
-}
+textarea:focus,input:focus,select:focus{border-color:#5797ff}
 
 button{
-border:0;
-border-radius:9px;
-padding:14px 20px;
-font-weight:bold;
-cursor:pointer;
-transition:.2s
+border:0;border-radius:9px;padding:14px 20px;font-weight:bold;
+cursor:pointer;transition:.2s
 }
 
 button:hover{filter:brightness(1.15)}
@@ -102,36 +65,42 @@ button:disabled{opacity:.5;cursor:wait}
 .buttons{display:flex;gap:10px;flex-wrap:wrap}
 
 .result{
-display:none;
-margin-top:20px;
-padding:18px;
-background:#0a1426;
-border:1px solid #35548a;
-border-radius:10px
+display:none;margin-top:20px;padding:18px;background:#0a1426;
+border:1px solid #35548a;border-radius:10px
 }
 
 .result p{color:#91a6c9;margin-bottom:12px}
 
-#message{
-margin-top:16px;
-font-size:14px;
-overflow-wrap:anywhere
-}
-
+#message{margin-top:16px;font-size:14px;overflow-wrap:anywhere}
 .success{color:#61e6a5}
 .error{color:#ff7373}
 
-.info{
-font-size:13px;
-color:#8796b3;
-margin-top:12px
+.info{font-size:13px;color:#8796b3;margin-top:12px}
+
+.qr-box{
+display:none;margin-top:20px;padding:20px;text-align:center;
+background:#0a1426;border:1px solid #35548a;border-radius:12px
 }
 
+.qr-box p{color:#91a6c9;margin:12px 0}
+.qr-image{
+display:inline-flex;background:white;padding:12px;border-radius:10px;
+margin:12px auto;max-width:100%
+}
+
+.qr-image img{max-width:100%;height:auto}
+
+.scanner-box{
+display:none;margin-top:20px;padding:16px;
+background:#0a1426;border:1px solid #35548a;border-radius:12px
+}
+
+#reader{width:100%;max-width:450px;margin:12px auto}
+#reader video{border-radius:10px}
+.scanner-box p{color:#91a6c9;font-size:13px;margin-bottom:12px}
+
 footer{
-text-align:center;
-padding:30px;
-font-size:12px;
-color:#64728e
+text-align:center;padding:30px;font-size:12px;color:#64728e
 }
 
 @media(max-width:600px){
@@ -154,16 +123,12 @@ h1{font-size:28px}
 <main>
 
 <h1>Передавай код.</h1>
-<p class="subtitle">
-Твой код. Твои устройства. Один сервис.
-</p>
+<p class="subtitle">Твой код. Твои устройства. Один сервис.</p>
 
 <section class="panel">
-
 <h2>📤 Отправить код</h2>
 
 <label>Язык программирования</label>
-
 <select id="language">
 <option value="html">HTML</option>
 <option value="css">CSS</option>
@@ -176,16 +141,15 @@ h1{font-size:28px}
 </select>
 
 <label>Код</label>
-
 <textarea id="code" placeholder="// Вставь свой код..."></textarea>
 
 <div class="buttons">
-<button class="primary" id="sendBtn" onclick="sendCode()">
-Отправить ↗
-</button>
-<button class="secondary" onclick="clearCode()">
-Очистить
-</button>
+<button class="primary" id="sendBtn" onclick="sendCode()">Отправить ↗</button>
+<button class="secondary" onclick="clearCode()">Очистить</button>
+</div>
+
+<div class="buttons" style="margin-top:12px">
+<button class="secondary" onclick="startScanner('sender')">📷 Сканировать QR получателя</button>
 </div>
 
 <div class="result" id="sendResult">
@@ -196,60 +160,73 @@ h1{font-size:28px}
 <input id="shareLink" readonly>
 
 <div class="buttons">
-<button class="primary" onclick="copy('shareId')">
-Копировать ID
-</button>
-<button class="secondary" onclick="copy('shareLink')">
-Копировать ссылку
-</button>
-</div>
+<button class="primary" onclick="copy('shareId')">Копировать ID</button>
+<button class="secondary" onclick="copy('shareLink')">Копировать ссылку</button>
 </div>
 
+<div class="qr-box" id="sendQrBox">
+<p>Покажи этот QR-код получателю</p>
+<div class="qr-image" id="sendQr"></div>
+<p>Получатель может отсканировать его камерой или сканером CodeShare.</p>
+</div>
+</div>
 </section>
 
 <section class="panel">
-
 <h2>📥 Получить код</h2>
 
 <label>ID или ссылка</label>
 <input id="receiveId" placeholder="Введи ID или ссылку">
 
-<button class="primary" onclick="receiveCode()">
-Получить код ↓
-</button>
+<div class="buttons">
+<button class="primary" onclick="receiveCode()">Получить код ↓</button>
+<button class="secondary" onclick="startScanner('receiver')">📷 Сканировать QR</button>
+</div>
+
+<div class="buttons" style="margin-top:10px">
+<button class="secondary" onclick="createReceiveSession()">Показать мой QR</button>
+</div>
+
+<div class="qr-box" id="receiveQrBox">
+<p>Покажи этот QR отправителю</p>
+<div class="qr-image" id="receiveQr"></div>
+<p id="sessionStatus">Ожидание отправителя...</p>
+</div>
 
 <div id="received" style="display:none;margin-top:22px">
-
 <label>Полученный код</label>
 <textarea id="receivedCode" readonly></textarea>
-
 <p class="info" id="receivedInfo"></p>
 
 <div class="buttons">
-<button class="secondary" onclick="copy('receivedCode')">
-📋 Копировать
-</button>
-<button class="danger" onclick="deleteCode()">
-Удалить
-</button>
+<button class="secondary" onclick="copy('receivedCode')">📋 Копировать</button>
+<button class="danger" onclick="deleteCode()">Удалить</button>
+</div>
 </div>
 
+<div class="scanner-box" id="scannerBox">
+<p>Наведи камеру на QR-код</p>
+<div id="reader"></div>
+<button class="danger" onclick="stopScanner()">Закрыть сканер</button>
 </div>
 
 <div id="message"></div>
-
 </section>
 
 </main>
 
-<footer>
-CodeShare 2.0 · Code Transfer Platform
-</footer>
+<footer>CodeShare 2.1 · Code Transfer Platform</footer>
 
 <script>
 const $ = id => document.getElementById(id);
 
 let currentReceivedId = null;
+let pendingReceiveToken = null;
+let scanner = null;
+let scannerMode = null;
+let sessionToken = null;
+let sessionTimer = null;
+let sessionLoading = false;
 
 function message(text,type="success"){
 $("message").textContent=text;
@@ -262,11 +239,21 @@ value=value.trim();
 try{
 if(value.startsWith("http://") || value.startsWith("https://")){
 const url=new URL(value);
-return url.searchParams.get("id") || url.pathname.split("/").filter(Boolean).pop();
+return url.searchParams.get("id") ||
+url.pathname.split("/").filter(Boolean).pop();
 }
 }catch{}
 
 return value;
+}
+
+function extractReceiveToken(value){
+try{
+const url=new URL(value);
+return url.searchParams.get("receive");
+}catch{
+return null;
+}
 }
 
 async function api(url,options={}){
@@ -282,14 +269,25 @@ return data;
 
 async function checkStatus(){
 try{
-const data=await api("/api/status");
-
+await api("/api/status");
 $("status").textContent="● ONLINE";
 $("status").style.color="#55e5a1";
 }catch{
 $("status").textContent="● OFFLINE";
 $("status").style.color="#ff7373";
 }
+}
+
+function makeQr(elementId,value){
+const element=$(elementId);
+element.innerHTML="";
+
+new QRCode(element,{
+text:value,
+width:220,
+height:220,
+correctLevel:QRCode.CorrectLevel.M
+});
 }
 
 async function sendCode(){
@@ -317,8 +315,22 @@ link.searchParams.set("id",data.id);
 $("shareId").value=data.id;
 $("shareLink").value=link.href;
 $("sendResult").style.display="block";
+$("sendQrBox").style.display="block";
 
-message("Код успешно сохранён!");
+makeQr("sendQr",link.href);
+
+if(pendingReceiveToken){
+await api("/api/receive-session/"+encodeURIComponent(pendingReceiveToken),{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({shareId:data.id})
+});
+
+message("Код отправлен получателю! Он появится у него автоматически.");
+pendingReceiveToken=null;
+}else{
+message("Код успешно сохранён! QR-код готов.");
+}
 
 }catch(error){
 message(error.message,"error");
@@ -331,7 +343,7 @@ async function receiveCode(){
 const id=extractId($("receiveId").value);
 
 if(!id){
-message("Введи ID!","error");
+message("Введи ID или отсканируй QR!","error");
 return;
 }
 
@@ -341,14 +353,12 @@ try{
 const data=await api("/api/share/"+encodeURIComponent(id));
 
 currentReceivedId=id;
-
 $("receivedCode").value=data.code;
 $("receivedInfo").textContent=
 "Язык: "+data.language+
 " · Истекает: "+new Date(data.expires_at).toLocaleString();
 
 $("received").style.display="block";
-
 message("Код получен!");
 
 }catch(error){
@@ -359,8 +369,11 @@ message(error.message,"error");
 
 async function deleteCode(){
 if(!currentReceivedId)return;
-
 if(!confirm("Удалить этот код?"))return;
+
+try{
+await api("/api/share/"+encodeURIComponent(currentReceivedId));
+}catch{}
 
 try{
 await api("/api/share/"+encodeURIComponent(currentReceivedId),{
@@ -369,7 +382,6 @@ method:"DELETE"
 
 $("received").style.display="none";
 currentReceivedId=null;
-
 message("Код удалён!");
 
 }catch(error){
@@ -391,6 +403,126 @@ function clearCode(){
 $("code").value="";
 $("sendResult").style.display="none";
 message("Редактор очищен.");
+}
+
+async function createReceiveSession(){
+try{
+if(sessionTimer){
+clearInterval(sessionTimer);
+sessionTimer=null;
+}
+
+const data=await api("/api/receive-session",{
+method:"POST"
+});
+
+sessionToken=data.token;
+
+const qrUrl=new URL("/",location.origin);
+qrUrl.searchParams.set("receive",sessionToken);
+
+$("receiveQrBox").style.display="block";
+$("sessionStatus").textContent="Ожидание отправителя...";
+makeQr("receiveQr",qrUrl.href);
+
+message("QR готов! Покажи его отправителю.");
+
+sessionTimer=setInterval(checkReceiveSession,2000);
+}catch(error){
+message(error.message,"error");
+}
+}
+
+async function checkReceiveSession(){
+if(!sessionToken || sessionLoading)return;
+
+sessionLoading=true;
+
+try{
+const data=await api("/api/receive-session/"+encodeURIComponent(sessionToken));
+
+if(data.shareId){
+clearInterval(sessionTimer);
+sessionTimer=null;
+
+$("sessionStatus").textContent="Код найден! Получаем...";
+
+$("receiveId").value=data.shareId;
+await receiveCode();
+
+$("sessionStatus").textContent="Передача завершена!";
+sessionToken=null;
+}
+}catch(error){
+clearInterval(sessionTimer);
+sessionTimer=null;
+$("sessionStatus").textContent="Сессия истекла. Создай новый QR.";
+message(error.message,"error");
+}finally{
+sessionLoading=false;
+}
+}
+
+async function startScanner(mode){
+if(scanner){
+await stopScanner();
+}
+
+scannerMode=mode;
+$("scannerBox").style.display="block";
+
+try{
+scanner=new Html5Qrcode("reader");
+
+await scanner.start(
+{facingMode:"environment"},
+{fps:10,qrbox:{width:230,height:230}},
+async decodedText=>{
+await stopScanner();
+
+if(scannerMode==="sender"){
+const token=extractReceiveToken(decodedText);
+
+if(!token){
+message("Это не QR получателя. Нужен QR из режима «Показать мой QR».","error");
+return;
+}
+
+pendingReceiveToken=token;
+message("Получатель найден! Теперь нажми «Отправить». Код будет передан ему.");
+}else{
+const token=extractReceiveToken(decodedText);
+
+if(token){
+message("Это QR получателя. Его должен сканировать отправитель.","error");
+return;
+}
+
+$("receiveId").value=extractId(decodedText);
+await receiveCode();
+}
+}
+);
+
+}catch(error){
+$("scannerBox").style.display="none";
+scanner=null;
+message("Не удалось открыть камеру. Проверь разрешение на использование камеры.","error");
+}
+}
+
+async function stopScanner(){
+if(scanner){
+try{
+if(scanner.isScanning){
+await scanner.stop();
+}
+scanner.clear();
+}catch(error){}
+scanner=null;
+}
+
+$("scannerBox").style.display="none";
 }
 
 const params=new URLSearchParams(location.search);
