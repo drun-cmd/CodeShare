@@ -5,8 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CodeShare 2.1</title>
 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -64,6 +67,47 @@ min-height:230px;resize:vertical;font-family:Consolas,monospace;line-height:1.6
 }
 
 textarea:focus,input:focus,select:focus{border-color:#5797ff}
+select:disabled{opacity:.5}
+
+/* Зона перетаскивания файла */
+.drop-zone{border-radius:11px;transition:.15s}
+.drop-zone.dragover textarea{border-color:#5797ff;border-style:dashed}
+
+.file-chip{
+display:none;align-items:center;justify-content:space-between;gap:12px;
+background:#080e1b;border:1px solid #2a3954;border-radius:9px;
+padding:12px 14px;margin-bottom:17px;font-size:14px;color:#dbe5ff;
+overflow-wrap:anywhere
+}
+.file-chip button{padding:8px 10px;flex:none}
+
+/* Просмотр полученного кода с подсветкой */
+.code-view{
+background:#080e1b;border:1px solid #2a3954;border-radius:9px;
+padding:14px;margin-bottom:17px;overflow:auto;max-height:480px;
+font-family:Consolas,monospace;font-size:14px;line-height:1.6;
+white-space:pre;color:#e6edf3
+}
+.code-view code{font-family:inherit;background:none;padding:0}
+#receivedCode{display:none}
+
+/* Полученный файл */
+.file-box{
+display:none;background:#080e1b;border:1px solid #2a3954;border-radius:9px;
+padding:18px;margin-bottom:17px;text-align:center
+}
+.file-box p{color:#aab8d2;margin-bottom:14px;overflow-wrap:anywhere}
+.img-preview{
+display:none;max-width:100%;max-height:360px;border-radius:9px;
+margin:0 auto 14px
+}
+.dl-link{
+display:inline-flex;align-items:center;gap:8px;background:#397fff;color:white;
+padding:14px 20px;border-radius:9px;font-weight:bold;text-decoration:none
+}
+.dl-link:hover{filter:brightness(1.15)}
+
+.hint{font-size:13px;color:#8796b3;margin:-6px 0 17px}
 
 /* SVG-иконки */
 .icon{
@@ -192,7 +236,7 @@ h1{font-size:28px}
 <p class="subtitle">Твой код. Твои устройства. Один сервис.</p>
 
 <section class="panel">
-<h2><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>Отправить код</h2>
+<h2><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>Отправить</h2>
 
 <label>Язык программирования</label>
 <select id="language">
@@ -206,24 +250,45 @@ h1{font-size:28px}
 <option value="text">Другой</option>
 </select>
 
-<label>Код</label>
-<textarea id="code" placeholder="// Вставь свой код..."></textarea>
+<label>Срок хранения</label>
+<select id="ttl">
+<option value="3600">1 час</option>
+<option value="86400" selected>1 день</option>
+<option value="604800">7 дней</option>
+</select>
+
+<div class="drop-zone" id="dropZone">
+<label>Код или файл</label>
+
+<div class="file-chip" id="fileChip">
+<span id="fileName"></span>
+<button class="secondary" onclick="clearFile()" title="Убрать файл"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+</div>
+
+<textarea id="code" placeholder="// Вставь свой код или перетащи файл сюда..."></textarea>
+</div>
+
+<p class="hint">Код шифруется в браузере. Сервер хранит только шифротекст. Файлы до 5 МБ.</p>
 
 <div class="buttons">
 <button class="primary" id="sendBtn" onclick="sendCode()">Отправить<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
+<button class="secondary" onclick="$('fileInput').click()"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>Выбрать файл</button>
 <button class="secondary" onclick="clearCode()"><svg class="icon" aria-hidden="true"><use href="#i-eraser"/></svg>Очистить</button>
 </div>
+
+<input type="file" id="fileInput" style="display:none" onchange="pickFile(this.files[0])">
 
 <div class="buttons" style="margin-top:12px">
 <button class="secondary" onclick="startScanner('sender')"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>Сканировать QR получателя</button>
 </div>
 
 <div class="result" id="sendResult">
-<p>Код сохранён! ID:</p>
+<p>Отправлено! ID:</p>
 <input id="shareId" readonly>
 
 <p>Ссылка для получения:</p>
 <input id="shareLink" readonly>
+<p class="info">Ссылка и QR содержат ключ шифрования. Один только ID не расшифровывается.</p>
 
 <div class="buttons">
 <button class="primary" onclick="copy('shareId')"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Копировать ID</button>
@@ -239,13 +304,13 @@ h1{font-size:28px}
 </section>
 
 <section class="panel">
-<h2><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Получить код</h2>
+<h2><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Получить</h2>
 
 <label>ID или ссылка</label>
 <input id="receiveId" placeholder="Введи ID или ссылку">
 
 <div class="buttons">
-<button class="primary" onclick="receiveCode()">Получить код<svg class="icon" aria-hidden="true"><use href="#i-arrow-down"/></svg></button>
+<button class="primary" onclick="receiveCode()">Получить<svg class="icon" aria-hidden="true"><use href="#i-arrow-down"/></svg></button>
 <button class="secondary" onclick="startScanner('receiver')"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>Сканировать QR</button>
 </div>
 
@@ -260,12 +325,21 @@ h1{font-size:28px}
 </div>
 
 <div id="received" style="display:none;margin-top:22px">
-<label>Полученный код</label>
+<label>Полученное</label>
+
+<pre class="code-view" id="codeBox"><code id="receivedHl"></code></pre>
+
+<div class="file-box" id="fileBox">
+<img class="img-preview" id="imgPreview" alt="">
+<p id="fileMeta"></p>
+<a class="dl-link" id="downloadLink" download><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Скачать файл</a>
+</div>
+
 <textarea id="receivedCode" readonly></textarea>
 <p class="info" id="receivedInfo"></p>
 
-<div class="buttons">
-<button class="secondary" onclick="copy('receivedCode')"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Копировать</button>
+<div class="buttons" style="margin-top:12px">
+<button class="secondary" id="copyBtn" onclick="copy('receivedCode')"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Копировать</button>
 <button class="danger" onclick="deleteCode()"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>Удалить</button>
 </div>
 </div>
@@ -286,6 +360,15 @@ h1{font-size:28px}
 <script>
 const $ = id => document.getElementById(id);
 
+// Форматы шифрованных данных:
+// e1. — старый текст (только строка)
+// e2. — новый формат: внутри JSON с видом содержимого (текст или файл)
+const ENC_V1 = "e1.";
+const ENC_V2 = "e2.";
+
+// Лимит файла на клиенте. Сервер должен принимать тело запроса такого размера.
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
+
 let currentReceivedId = null;
 let pendingReceiveToken = null;
 let scanner = null;
@@ -293,10 +376,34 @@ let scannerMode = null;
 let sessionToken = null;
 let sessionTimer = null;
 let sessionLoading = false;
+let pendingFile = null;
+let currentObjectUrl = null;
 
 function message(text,type="success"){
 $("message").textContent=text;
 $("message").className=type;
+}
+
+function formatSize(n){
+if(n<1024) return n+" Б";
+if(n<1024*1024) return (n/1024).toFixed(1)+" КБ";
+return (n/1024/1024).toFixed(2)+" МБ";
+}
+
+/* ---------- Ссылки и ключи ----------
+Формат ссылки: https://host/?id=ID#КЛЮЧ
+Часть после # браузер не отправляет на сервер. */
+
+// Делит строку "ref#key" на ссылку или ID и ключ
+function parseRef(value){
+value=value.trim();
+let key=null;
+const i=value.indexOf("#");
+if(i>=0){
+key=value.slice(i+1)||null;
+value=value.slice(0,i);
+}
+return {ref:value,key};
 }
 
 function extractId(value){
@@ -322,12 +429,85 @@ return null;
 }
 }
 
+/* ---------- Base64 и шифрование (AES-GCM, ключ остаётся в браузере) ---------- */
+
+function bytesToB64(bytes){
+let s="";
+const CHUNK=0x8000;
+for(let i=0;i<bytes.length;i+=CHUNK){
+s+=String.fromCharCode.apply(null,bytes.subarray(i,i+CHUNK));
+}
+return btoa(s);
+}
+
+function b64ToBytes(b64){
+return Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+}
+
+function b64urlEncode(bytes){
+return bytesToB64(bytes).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+
+function b64urlDecode(str){
+let s=str.replace(/-/g,"+").replace(/_/g,"/");
+while(s.length%4) s+="=";
+return b64ToBytes(s);
+}
+
+async function encryptBytes(plain){
+if(!window.crypto || !crypto.subtle){
+throw new Error("Браузер не поддерживает шифрование. Открой сайт по HTTPS.");
+}
+
+const key=await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt","decrypt"]);
+const iv=crypto.getRandomValues(new Uint8Array(12));
+const encrypted=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,plain);
+
+// В данных: iv (12 байт) + шифротекст
+const data=new Uint8Array(12+encrypted.byteLength);
+data.set(iv,0);
+data.set(new Uint8Array(encrypted),12);
+
+const rawKey=new Uint8Array(await crypto.subtle.exportKey("raw",key));
+
+return {
+payload:ENC_V2+bytesToB64(data),
+key:b64urlEncode(rawKey)
+};
+}
+
+async function decryptBytes(payload,keyStr,prefix){
+const data=b64ToBytes(payload.slice(prefix.length));
+const iv=data.slice(0,12);
+const encrypted=data.slice(12);
+
+const key=await crypto.subtle.importKey(
+"raw",b64urlDecode(keyStr),{name:"AES-GCM"},false,["decrypt"]
+);
+
+try{
+const decrypted=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,encrypted);
+return new Uint8Array(decrypted);
+}catch{
+throw new Error("Не удалось расшифровать. Ссылка неполная или повреждена.");
+}
+}
+
+/* ---------- Сеть ---------- */
+
 async function api(url,options={}){
 const response=await fetch(url,options);
-const data=await response.json();
+
+let data={};
+try{
+data=await response.json();
+}catch{}
 
 if(!response.ok){
-throw new Error(data.error || "Ошибка сервера");
+if(response.status===413){
+throw new Error("Сервер не принял данные: слишком большой размер.");
+}
+throw new Error(data.error || "Ошибка сервера ("+response.status+")");
 }
 
 return data;
@@ -356,46 +536,119 @@ correctLevel:QRCode.CorrectLevel.M
 });
 }
 
-async function sendCode(){
-const code=$("code").value;
-const language=$("language").value;
+/* ---------- Выбор и перетаскивание файла ---------- */
 
-if(!code.trim()){
-message("Сначала введи код!","error");
+function pickFile(file){
+if(!file) return;
+
+if(file.size>MAX_FILE_BYTES){
+message("Файл больше "+formatSize(MAX_FILE_BYTES)+". Выбери файл поменьше.","error");
+$("fileInput").value="";
+return;
+}
+
+pendingFile=file;
+$("fileName").textContent=file.name+" · "+formatSize(file.size);
+$("fileChip").style.display="flex";
+$("code").style.display="none";
+$("language").disabled=true;
+message("Файл выбран. Нажми «Отправить».");
+}
+
+function clearFile(){
+pendingFile=null;
+$("fileInput").value="";
+$("fileChip").style.display="none";
+$("code").style.display="";
+$("language").disabled=false;
+}
+
+const dropZone=$("dropZone");
+
+dropZone.addEventListener("dragover",e=>{
+if(!e.dataTransfer || !e.dataTransfer.types.includes("Files")) return;
+e.preventDefault();
+dropZone.classList.add("dragover");
+});
+
+dropZone.addEventListener("dragleave",()=>dropZone.classList.remove("dragover"));
+
+dropZone.addEventListener("drop",e=>{
+if(!e.dataTransfer || !e.dataTransfer.types.includes("Files")) return;
+e.preventDefault();
+dropZone.classList.remove("dragover");
+pickFile(e.dataTransfer.files[0]);
+});
+
+/* ---------- Отправка ---------- */
+
+async function sendCode(){
+const language=$("language").value;
+const ttl=Number($("ttl").value);
+const text=$("code").value;
+const isFile=!!pendingFile;
+
+if(!isFile && !text.trim()){
+message("Сначала введи код или выбери файл!","error");
 return;
 }
 
 $("sendBtn").disabled=true;
-message("Отправка...");
 
 try{
+let envelope;
+let sendLanguage;
+
+if(isFile){
+message("Читаю файл...");
+const bytes=new Uint8Array(await pendingFile.arrayBuffer());
+
+envelope={
+kind:"file",
+name:pendingFile.name,
+type:pendingFile.type||"application/octet-stream",
+size:pendingFile.size,
+data:bytesToB64(bytes)
+};
+sendLanguage="file";
+}else{
+envelope={kind:"text",text};
+sendLanguage=language;
+}
+
+message("Шифрование и отправка...");
+
+const plain=new TextEncoder().encode(JSON.stringify(envelope));
+const {payload,key}=await encryptBytes(plain);
+
 const data=await api("/api/share",{
 method:"POST",
 headers:{"Content-Type":"application/json"},
-body:JSON.stringify({code,language})
+body:JSON.stringify({code:payload,language:sendLanguage,expires_in:ttl})
 });
 
 const link=new URL("/",location.origin);
 link.searchParams.set("id",data.id);
+const shareRef=link.href+"#"+key;
 
 $("shareId").value=data.id;
-$("shareLink").value=link.href;
+$("shareLink").value=shareRef;
 $("sendResult").style.display="block";
 $("sendQrBox").style.display="block";
 
-makeQr("sendQr",link.href);
+makeQr("sendQr",shareRef);
 
 if(pendingReceiveToken){
 await api("/api/receive-session/"+encodeURIComponent(pendingReceiveToken),{
 method:"POST",
 headers:{"Content-Type":"application/json"},
-body:JSON.stringify({shareId:data.id})
+body:JSON.stringify({shareId:data.id+"#"+key})
 });
 
-message("Код отправлен получателю! Он появится у него автоматически.");
+message("Отправлено получателю! Он появится у него автоматически.");
 pendingReceiveToken=null;
 }else{
-message("Код успешно сохранён! QR-код готов.");
+message("Зашифровано и сохранено! QR-код готов.");
 }
 
 }catch(error){
@@ -405,8 +658,77 @@ $("sendBtn").disabled=false;
 }
 }
 
+/* ---------- Получение ---------- */
+
+function revokeObjectUrl(){
+if(currentObjectUrl){
+URL.revokeObjectURL(currentObjectUrl);
+currentObjectUrl=null;
+}
+}
+
+function showText(text,language,expiresAt){
+revokeObjectUrl();
+
+const lang=language||"plaintext";
+
+$("codeBox").style.display="";
+$("copyBtn").style.display="";
+$("fileBox").style.display="none";
+$("receivedCode").value=text;
+
+const el=$("receivedHl");
+el.className="";
+el.textContent=text;
+el.classList.add("language-"+(lang==="text"?"plaintext":lang));
+
+if(window.hljs){
+try{ hljs.highlightElement(el); }catch{}
+}
+
+$("receivedInfo").textContent=
+"Язык: "+lang+
+(expiresAt?" · Истекает: "+new Date(expiresAt).toLocaleString():"");
+
+$("received").style.display="block";
+}
+
+function showFile(env,expiresAt){
+revokeObjectUrl();
+
+const bytes=b64ToBytes(env.data);
+const blob=new Blob([bytes],{type:env.type||"application/octet-stream"});
+currentObjectUrl=URL.createObjectURL(blob);
+
+$("codeBox").style.display="none";
+$("copyBtn").style.display="none";
+$("fileBox").style.display="block";
+$("receivedCode").value="";
+
+$("fileMeta").textContent=env.name+" · "+formatSize(env.size||bytes.length);
+
+const dl=$("downloadLink");
+dl.href=currentObjectUrl;
+dl.download=env.name||"file";
+
+const img=$("imgPreview");
+if(env.type && env.type.startsWith("image/")){
+img.src=currentObjectUrl;
+img.style.display="block";
+}else{
+img.removeAttribute("src");
+img.style.display="none";
+}
+
+$("receivedInfo").textContent=
+expiresAt?"Истекает: "+new Date(expiresAt).toLocaleString():"";
+
+$("received").style.display="block";
+}
+
 async function receiveCode(){
-const id=extractId($("receiveId").value);
+const {ref,key}=parseRef($("receiveId").value);
+const id=extractId(ref);
 
 if(!id){
 message("Введи ID или отсканируй QR!","error");
@@ -417,15 +739,38 @@ message("Получение...");
 
 try{
 const data=await api("/api/share/"+encodeURIComponent(id));
+const code=data.code;
+
+if(typeof code==="string" && code.startsWith(ENC_V2)){
+if(!key){
+throw new Error("Данные зашифрованы. Нужна полная ссылка или QR, одного ID недостаточно.");
+}
+const bytes=await decryptBytes(code,key,ENC_V2);
+const env=JSON.parse(new TextDecoder().decode(bytes));
 
 currentReceivedId=id;
-$("receivedCode").value=data.code;
-$("receivedInfo").textContent=
-"Язык: "+data.language+
-" · Истекает: "+new Date(data.expires_at).toLocaleString();
+if(env.kind==="file"){
+showFile(env,data.expires_at);
+}else{
+showText(env.text,data.language,data.expires_at);
+}
 
-$("received").style.display="block";
-message("Код получен!");
+}else if(typeof code==="string" && code.startsWith(ENC_V1)){
+if(!key){
+throw new Error("Код зашифрован. Нужна полная ссылка или QR, одного ID недостаточно.");
+}
+const bytes=await decryptBytes(code,key,ENC_V1);
+
+currentReceivedId=id;
+showText(new TextDecoder().decode(bytes),data.language,data.expires_at);
+
+}else{
+// Старый открытый код, сохранённый до шифрования
+currentReceivedId=id;
+showText(code,data.language,data.expires_at);
+}
+
+message("Получено!");
 
 }catch(error){
 $("received").style.display="none";
@@ -446,9 +791,10 @@ await api("/api/share/"+encodeURIComponent(currentReceivedId),{
 method:"DELETE"
 });
 
+revokeObjectUrl();
 $("received").style.display="none";
 currentReceivedId=null;
-message("Код удалён!");
+message("Удалено!");
 
 }catch(error){
 message(error.message,"error");
@@ -467,9 +813,12 @@ message("Выдели текст и скопируй вручную.");
 
 function clearCode(){
 $("code").value="";
+clearFile();
 $("sendResult").style.display="none";
 message("Редактор очищен.");
 }
+
+/* ---------- QR-сессия получателя ---------- */
 
 async function createReceiveSession(){
 try{
@@ -513,6 +862,7 @@ sessionTimer=null;
 
 $("sessionStatus").textContent="Код найден! Получаем...";
 
+// shareId содержит ID и ключ в виде "ID#КЛЮЧ"
 $("receiveId").value=data.shareId;
 await receiveCode();
 
@@ -528,6 +878,8 @@ message(error.message,"error");
 sessionLoading=false;
 }
 }
+
+/* ---------- Сканер ---------- */
 
 async function startScanner(mode){
 if(scanner){
@@ -564,7 +916,8 @@ message("Это QR получателя. Его должен сканирова�
 return;
 }
 
-$("receiveId").value=extractId(decodedText);
+// Передаём всю ссылку целиком, вместе с ключом после #
+$("receiveId").value=decodedText;
 await receiveCode();
 }
 }
@@ -591,11 +944,13 @@ scanner=null;
 $("scannerBox").style.display="none";
 }
 
+/* ---------- Старт: открытие ссылки ?id=...#КЛЮЧ ---------- */
+
 const params=new URLSearchParams(location.search);
 const sharedId=params.get("id");
 
 if(sharedId){
-$("receiveId").value=sharedId;
+$("receiveId").value=sharedId+(location.hash||"");
 receiveCode();
 }
 
