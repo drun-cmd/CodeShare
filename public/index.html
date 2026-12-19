@@ -20,8 +20,19 @@ height:72px;border-bottom:1px solid #202c42;display:flex;
 align-items:center;justify-content:space-between;padding:0 7%
 }
 
-.logo{font-size:24px;font-weight:bold;color:#71a5ff}
-.status{font-size:13px;color:#55e5a1}
+.logo{
+display:flex;align-items:center;gap:8px;
+font-size:24px;font-weight:bold;color:#71a5ff
+}
+.logo .icon{width:26px;height:26px}
+
+.status{
+display:flex;align-items:center;gap:7px;
+font-size:13px;color:#f5b942
+}
+.status::before{
+content:"";width:8px;height:8px;border-radius:50%;background:currentColor
+}
 
 main{max-width:900px;margin:45px auto;padding:20px}
 h1{font-size:36px;margin-bottom:12px}
@@ -32,7 +43,11 @@ background:#111a2b;border:1px solid #293852;border-radius:15px;
 padding:24px;margin-bottom:22px
 }
 
-h2{font-size:20px;margin-bottom:20px}
+h2{
+display:flex;align-items:center;gap:10px;
+font-size:20px;margin-bottom:20px
+}
+h2 .icon{width:22px;height:22px;color:#71a5ff}
 
 label{
 display:block;font-size:14px;color:#aab8d2;margin-bottom:9px
@@ -50,7 +65,15 @@ min-height:230px;resize:vertical;font-family:Consolas,monospace;line-height:1.6
 
 textarea:focus,input:focus,select:focus{border-color:#5797ff}
 
+/* SVG-иконки */
+.icon{
+width:18px;height:18px;flex:none;
+fill:none;stroke:currentColor;stroke-width:2;
+stroke-linecap:round;stroke-linejoin:round
+}
+
 button{
+display:inline-flex;align-items:center;justify-content:center;gap:8px;
 border:0;border-radius:9px;padding:14px 20px;font-weight:bold;
 cursor:pointer;transition:.2s
 }
@@ -115,9 +138,52 @@ h1{font-size:28px}
 
 <body>
 
+<!-- Набор SVG-иконок (sprite) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-bolt" viewBox="0 0 24 24">
+      <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24">
+      <path d="M12 16V4M6 10l6-6 6 6M4 20h16"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 4v12M6 10l6 6 6-6M4 20h16"/>
+    </symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24">
+      <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/>
+    </symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="5" height="5" rx="1"/>
+      <rect x="16" y="3" width="5" height="5" rx="1"/>
+      <rect x="3" y="16" width="5" height="5" rx="1"/>
+      <path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="9" y="9" width="13" height="13" rx="2"/>
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M6 6l1 14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-14M10 11v6M14 11v6"/>
+    </symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24">
+      <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21M22 21H7M5 11l9 9"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6 6 18"/>
+    </symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24">
+      <path d="M7 17 17 7M8 7h9v9"/>
+    </symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24">
+      <path d="M12 5v14M6 13l6 6 6-6"/>
+    </symbol>
+  </defs>
+</svg>
+
 <header>
-<div class="logo">⚡ CodeShare</div>
-<div class="status" id="status">● CONNECTING</div>
+<div class="logo"><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg>CodeShare</div>
+<div class="status" id="status">CONNECTING</div>
 </header>
 
 <main>
@@ -126,7 +192,7 @@ h1{font-size:28px}
 <p class="subtitle">Твой код. Твои устройства. Один сервис.</p>
 
 <section class="panel">
-<h2>📤 Отправить код</h2>
+<h2><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>Отправить код</h2>
 
 <label>Язык программирования</label>
 <select id="language">
@@ -144,12 +210,12 @@ h1{font-size:28px}
 <textarea id="code" placeholder="// Вставь свой код..."></textarea>
 
 <div class="buttons">
-<button class="primary" id="sendBtn" onclick="sendCode()">Отправить ↗</button>
-<button class="secondary" onclick="clearCode()">Очистить</button>
+<button class="primary" id="sendBtn" onclick="sendCode()">Отправить<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
+<button class="secondary" onclick="clearCode()"><svg class="icon" aria-hidden="true"><use href="#i-eraser"/></svg>Очистить</button>
 </div>
 
 <div class="buttons" style="margin-top:12px">
-<button class="secondary" onclick="startScanner('sender')">📷 Сканировать QR получателя</button>
+<button class="secondary" onclick="startScanner('sender')"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>Сканировать QR получателя</button>
 </div>
 
 <div class="result" id="sendResult">
@@ -160,8 +226,8 @@ h1{font-size:28px}
 <input id="shareLink" readonly>
 
 <div class="buttons">
-<button class="primary" onclick="copy('shareId')">Копировать ID</button>
-<button class="secondary" onclick="copy('shareLink')">Копировать ссылку</button>
+<button class="primary" onclick="copy('shareId')"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Копировать ID</button>
+<button class="secondary" onclick="copy('shareLink')"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Копировать ссылку</button>
 </div>
 
 <div class="qr-box" id="sendQrBox">
@@ -173,18 +239,18 @@ h1{font-size:28px}
 </section>
 
 <section class="panel">
-<h2>📥 Получить код</h2>
+<h2><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Получить код</h2>
 
 <label>ID или ссылка</label>
 <input id="receiveId" placeholder="Введи ID или ссылку">
 
 <div class="buttons">
-<button class="primary" onclick="receiveCode()">Получить код ↓</button>
-<button class="secondary" onclick="startScanner('receiver')">📷 Сканировать QR</button>
+<button class="primary" onclick="receiveCode()">Получить код<svg class="icon" aria-hidden="true"><use href="#i-arrow-down"/></svg></button>
+<button class="secondary" onclick="startScanner('receiver')"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>Сканировать QR</button>
 </div>
 
 <div class="buttons" style="margin-top:10px">
-<button class="secondary" onclick="createReceiveSession()">Показать мой QR</button>
+<button class="secondary" onclick="createReceiveSession()"><svg class="icon" aria-hidden="true"><use href="#i-qr"/></svg>Показать мой QR</button>
 </div>
 
 <div class="qr-box" id="receiveQrBox">
@@ -199,15 +265,15 @@ h1{font-size:28px}
 <p class="info" id="receivedInfo"></p>
 
 <div class="buttons">
-<button class="secondary" onclick="copy('receivedCode')">📋 Копировать</button>
-<button class="danger" onclick="deleteCode()">Удалить</button>
+<button class="secondary" onclick="copy('receivedCode')"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Копировать</button>
+<button class="danger" onclick="deleteCode()"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>Удалить</button>
 </div>
 </div>
 
 <div class="scanner-box" id="scannerBox">
 <p>Наведи камеру на QR-код</p>
 <div id="reader"></div>
-<button class="danger" onclick="stopScanner()">Закрыть сканер</button>
+<button class="danger" onclick="stopScanner()"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>Закрыть сканер</button>
 </div>
 
 <div id="message"></div>
@@ -270,10 +336,10 @@ return data;
 async function checkStatus(){
 try{
 await api("/api/status");
-$("status").textContent="● ONLINE";
+$("status").textContent="ONLINE";
 $("status").style.color="#55e5a1";
 }catch{
-$("status").textContent="● OFFLINE";
+$("status").textContent="OFFLINE";
 $("status").style.color="#ff7373";
 }
 }
